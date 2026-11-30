@@ -1,4 +1,4 @@
-#include <GL/glew.h>
+#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
 #include <iostream>
@@ -31,18 +31,13 @@ int main() {
     glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-    glewExperimental = GL_TRUE;
-    const GLenum glew_status = glewInit();
-    if (glew_status != GLEW_OK) {
-        std::cerr << "Failed to initialize GLEW: "
-                  << glewGetErrorString(glew_status) << '\n';
+    if (gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress)) ==
+        0) {
+        std::cerr << "Failed to initialize GLAD.\n";
         glfwDestroyWindow(window);
         glfwTerminate();
         return 1;
     }
-
-    // GLEW may trigger GL_INVALID_ENUM while initializing a core profile.
-    glGetError();
 
     int width = 0;
     int height = 0;

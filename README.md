@@ -1,14 +1,14 @@
 # TinyGL
 
-A minimal renderer made with c++ 20 and OpenGL 3.3 
+A minimal renderer made with C++20 and OpenGL 3.3.
 
 ## Dependencies
 
 Install CMake, a C++20 compiler, and vcpkg. The included manifest declares
-GLFW and GLEW. Configure CMake with the vcpkg toolchain file:
+GLFW and GLAD (OpenGL 3.3). Configure CMake with the vcpkg toolchain file:
 
 ```powershell
-cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT\scripts\buildsystems\vcpkg.cmake"
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT\scripts\buildsystems\vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-mingw-static
 cmake --build build
 ```
 

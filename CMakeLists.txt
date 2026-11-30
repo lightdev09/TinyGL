@@ -4,7 +4,7 @@ project(TinyGL LANGUAGES CXX)
 
 find_package(OpenGL REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
-find_package(GLEW REQUIRED)
+find_package(glad CONFIG REQUIRED)
 
 if(TARGET glfw)
     set(GLFW_TARGET glfw)
@@ -21,6 +21,6 @@ add_executable(TinyGL
 target_compile_features(TinyGL PRIVATE cxx_std_20)
 target_link_libraries(TinyGL PRIVATE
     ${GLFW_TARGET}
-    GLEW::GLEW
+    glad::glad
     OpenGL::GL
 )
