@@ -5,6 +5,11 @@
 constexpr int WIDTH = 800;
 constexpr int HEIGHT = 600;
 
+
+void frameBufferSizeCallback(GLFWwindow* window, int width, int height)
+{
+    glViewport(0,0,width,height);
+}
 int main()
 {
     if (!glfwInit()) {
@@ -23,9 +28,17 @@ int main()
     }
 
     glfwMakeContextCurrent(window);
-
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+        std::cerr<<"Failed t initialize glad\n";
+        return 1;
+    }
+    glViewport(0,0,WIDTH, HEIGHT);
+    
+    glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);  
 
     while (!glfwWindowShouldClose(window)) {
+        glClearColor(1, 1, 1, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
