@@ -113,7 +113,7 @@ int main()
     glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);  
 
     while (!glfwWindowShouldClose(window)) {
-        glClearColor(1, 1, 1, 1.0f);
+        glClearColor(1, 0.2, 1, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
         glBindVertexArray(VAO);
         // Draw the object
