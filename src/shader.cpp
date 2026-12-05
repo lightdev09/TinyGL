@@ -1,54 +1,82 @@
 #include "../include/shader.hpp"
-#include <fstream>
-#include <iostream>
-#include <sstream>
-#include <string>
 #include "gl_utils.hpp"
 #include "glad/glad.h"
+#include <iostream>
+#include <string>
 
 namespace TinyGl {
 
-Shader::Shader(const fs::path& vShaderPath, const fs::path& fShaderPath)
-{
-    
-    std::string vString= TinyGl::readfile(vShaderPath);
-    const char* vSource = vString.c_str();
+Shader::Shader(const fs::path &vShaderPath, const fs::path &fShaderPath) {
 
-    vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertexShader,1,&vSource,nullptr);
-    if (!checkCompilation(vertexShader)) {
-        return;
-    }
-    std::cout<<"[Shader::Success]: Vertex Shader Compiled Succesfully\n";
+  std::string vString = readfile(vShaderPath);
+  if (vString.empty())
+    return;
+  const char *vSource = vString.c_str();
+  unsigned int vertexShader = compile(vSource, GL_VERTEX_SHADER);
+  if (!vertexShader)
+    return;
 
-    std::ifstream fShader(fShaderPath);
-    if (!fShader.is_open()) {
-        std::cerr<<"[Shader::Error]: Unable to open Fragment File\n";
-        return;
-    }
-    std::stringstream fsStrem;
-    fsStrem << fShader.rdbuf();
-    std::string fString = fsStrem.str();
-    const char* fSource = fString.c_str();
-
-    fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragmentShader,1,&fSource,nullptr);
-    if (!checkCompilation(fragmentShader)) {
-        return;
-    }
-    std::cout<<"[Shader::Success]: Fragment Shader Compiled Succesfully\n";
-
+  std::string fString = readfile(fShaderPath);
+  if (fString.empty()) {
+    glDeleteShader(vertexShader);
+    return;
+  }
+  const char *fSource = fString.c_str();
+  unsigned int fragmentShader = compile(fSource, GL_FRAGMENT_SHADER);
+  if (!fragmentShader) {
+    glDeleteShader(vertexShader);
+    return;
+  }
+  if (!link(vertexShader, fragmentShader)) {
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);
+    return;
+  }
+  std::cout << "[Shader::Success]: Shader Program Linked succesfully\n";
+  glDeleteShader(vertexShader);
+  glDeleteShader(fragmentShader);
+  return;
 }
 
-unsigned int Shader::compile(const char *source, const unsigned int shadertype)
+unsigned int Shader::compile(const char *source,
+                             const unsigned int shadertype) {
+  unsigned int shader = glCreateShader(shadertype);
+  glShaderSource(shader, 1, &source, nullptr);
+  glCompileShader(shader);
+  if (!checkCompilation(shader)) {
+    glDeleteShader(shader);
+    return 0;
+  }
+  std::cout << "[Shader::Success]: Shader Compiled Succesfully\n";
+  return shader;
+}
+
+bool Shader::link(const unsigned int vshaderID, const unsigned int fshaderID) {
+  shaderProgram = glCreateProgram();
+  glAttachShader(shaderProgram, vshaderID);
+  glAttachShader(shaderProgram, fshaderID);
+  glLinkProgram(shaderProgram);
+
+  if (!checkLink(shaderProgram)) {
+    glDeleteProgram(shaderProgram);
+    shaderProgram = 0;
+    return false;
+  }
+  return true;
+}
+
+void Shader::use()
 {
-    unsigned int vertexShader = glCreateShader(shadertype);
-    glShaderSource(vertexShader,1,&source, nullptr);
-    if (!checkCompilation(vertexShader)) {
-        return 0;
+    if (!shaderProgram) {
+        std::cerr<<"[Shader::error]: No program to use\n";
+        return;
     }
-    std::cout<<"[Shader::Success]: Shader Compiled Succesfully\n";
-    return vertexShader;
+    glUseProgram(shaderProgram);
+}
+
+Shader::~Shader()
+{
+    glDeleteProgram(shaderProgram);
 }
 
 } // namespace TinyGl

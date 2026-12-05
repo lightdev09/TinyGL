@@ -14,13 +14,34 @@ else()
     message(FATAL_ERROR "The glfw3 package did not provide a known GLFW target.")
 endif()
 
-add_executable(TinyGL
-    src/main.cpp
+add_library(TinyGL STATIC
+    src/shader.cpp
+    src/gl_utils.cpp
 )
 
-target_compile_features(TinyGL PRIVATE cxx_std_20)
-target_link_libraries(TinyGL PRIVATE
+target_include_directories(TinyGL PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_compile_features(TinyGL PUBLIC cxx_std_20)
+target_link_libraries(TinyGL PUBLIC
     ${GLFW_TARGET}
     glad::glad
     OpenGL::GL
+)
+
+add_executable(triangle
+    examples/triangle/triangle.cpp
+)
+
+target_link_libraries(triangle PRIVATE TinyGL)
+target_compile_definitions(triangle PRIVATE
+    TRIANGLE_RES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples/triangle/res"
+)
+
+add_custom_command(TARGET triangle POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        ${CMAKE_CURRENT_SOURCE_DIR}/examples/triangle/res
+        $<TARGET_FILE_DIR:triangle>/res
 )
