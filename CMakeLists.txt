@@ -17,6 +17,7 @@ endif()
 add_library(TinyGL STATIC
     src/shader.cpp
     src/gl_utils.cpp
+    src/batcher.cpp
 )
 
 target_include_directories(TinyGL PUBLIC
@@ -45,3 +46,10 @@ add_custom_command(TARGET triangle POST_BUILD
         ${CMAKE_CURRENT_SOURCE_DIR}/examples/triangle/res
         $<TARGET_FILE_DIR:triangle>/res
 )
+
+enable_testing()
+add_executable(batcher_test
+    tests/batcher_test.cpp
+)
+target_link_libraries(batcher_test PRIVATE TinyGL)
+add_test(NAME batcher_test COMMAND batcher_test WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
