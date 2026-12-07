@@ -22,6 +22,7 @@ TinyGL is a minimal, modular OpenGL 3.3 static renderer library. It provids you 
 
 ## Features
 - Draw 2D quads with automatic batching
+- The default shader provide some very basic functionality, You can also make your own
 - Windowing-library agnostic (works with GLFW, SDL, or any OpenGL 3.3 Core context)
 
 
@@ -77,6 +78,38 @@ while (!glfwWindowShouldClose(window)) {
     glfwSwapBuffers(window);
     glfwPollEvents();
 }
+```
+
+## API Cheatsheet
+
+```cpp
+//----------------------------------------------------------------------------------
+// Module: TinyGl::Renderer
+//----------------------------------------------------------------------------------
+Renderer(GLLoader loader, int width, int height);    // initialize OpenGL (GLAD), viewport, batcher, and default shader
+~Renderer();                                         // release renderer resources
+
+void setViewport(int width, int height);             // set OpenGL viewport dimensions
+void clear(float r, float g, float b, float a);      // set clear color and clear color buffer
+
+void startDrawing();                                 // begin a draw batch and bind the active shader
+void drawQuad(std::array<Vertex, 4> quad);           // Queue a 4-vertex quad into the current batch
+void endDrawing();                                   // flush and draws the current batch
+
+void setShader(Shader* shader);                      // set your custom shader
+
+//----------------------------------------------------------------------------------
+// Module: TinyGl::Shader
+//----------------------------------------------------------------------------------
+Shader(const fs::path& vPath, const fs::path& fPath);                //load, compile, and link vertex + fragment shaders from disk
+static std::unique_ptr<Shader> fromSource(const char* vSrc, const char* fSrc);         // compile and link shaders directly from in-memory GLSL strings
+void use();                                                          // bind this shader program for subsequent draw calls
+
+//----------------------------------------------------------------------------------
+// Types
+//----------------------------------------------------------------------------------
+using GLLoader = void* (*)(const char*);             // OpenGL function loader signature (e.g. glfwGetProcAddress for GLFW )
+struct Vertex { float x, y; };                       // 2D vertex position in NDC
 ```
 
 ## Building
