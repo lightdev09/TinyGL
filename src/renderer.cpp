@@ -5,6 +5,30 @@
 
 namespace TinyGl {
 
+namespace {
+
+constexpr const char *DEFAULT_VERT_SHADER = R"glsl(
+#version 330 core
+layout (location = 0) in vec2 aPos;
+
+void main()
+{
+    gl_Position = vec4(aPos.x, aPos.y, 0.0, 1.0);
+}
+)glsl";
+
+constexpr const char *DEFAULT_FRAG_SHADER = R"glsl(
+#version 330 core
+out vec4 FragColor;
+
+void main()
+{
+    FragColor = vec4(0.24, 0.78, 0.68, 1.0);
+}
+)glsl";
+
+} // namespace
+
 Renderer::Renderer(GLLoader loader, int width, int height) {
   if (!gladLoadGLLoader(loader)) {
     throw std::runtime_error(
@@ -13,9 +37,7 @@ Renderer::Renderer(GLLoader loader, int width, int height) {
   } // (GLADloadproc) is a mf cast of a pointer to a function
   setViewport(width, height);
   qBatcher = std::make_unique<Batcher>(1000);
-  default_shader = std::make_unique<Shader>(
-      "../examples/triangle/res/shaders/vertex.vert",
-      "../examples/triangle/res/shaders/fragment.frag");
+  default_shader = Shader::fromSource(DEFAULT_VERT_SHADER, DEFAULT_FRAG_SHADER);
 }
 Renderer::~Renderer() = default; // i hate you cpp
 void Renderer::setViewport(int width, int height) {

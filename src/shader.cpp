@@ -7,35 +7,47 @@
 namespace TinyGl {
 
 Shader::Shader(const fs::path &vShaderPath, const fs::path &fShaderPath) {
-
   std::string vString = readfile(vShaderPath);
   if (vString.empty())
     return;
-  const char *vSource = vString.c_str();
+
+  std::string fString = readfile(fShaderPath);
+  if (fString.empty())
+    return;
+
+  buildFromSource(vString.c_str(), fString.c_str());
+}
+
+std::unique_ptr<Shader> Shader::fromSource(const char *vSource,
+                                           const char *fSource) {
+  auto shader = std::unique_ptr<Shader>(new Shader());
+  shader->buildFromSource(vSource, fSource);
+  return shader;
+}
+
+void Shader::buildFromSource(const char *vSource, const char *fSource) {
+  if (!vSource || !fSource)
+    return;
+
   unsigned int vertexShader = compile(vSource, GL_VERTEX_SHADER);
   if (!vertexShader)
     return;
 
-  std::string fString = readfile(fShaderPath);
-  if (fString.empty()) {
-    glDeleteShader(vertexShader);
-    return;
-  }
-  const char *fSource = fString.c_str();
   unsigned int fragmentShader = compile(fSource, GL_FRAGMENT_SHADER);
   if (!fragmentShader) {
     glDeleteShader(vertexShader);
     return;
   }
+
   if (!link(vertexShader, fragmentShader)) {
     glDeleteShader(vertexShader);
     glDeleteShader(fragmentShader);
     return;
   }
+
   std::cout << "[Shader::Success]: Shader Program Linked succesfully\n";
   glDeleteShader(vertexShader);
   glDeleteShader(fragmentShader);
-  return;
 }
 
 unsigned int Shader::compile(const char *source,
