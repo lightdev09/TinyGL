@@ -77,18 +77,14 @@ bool Shader::link(const unsigned int vshaderID, const unsigned int fshaderID) {
   return true;
 }
 
-void Shader::use()
-{
-    if (!shaderProgram) {
-        std::cerr<<"[Shader::error]: No program to use\n";
-        return;
-    }
-    glUseProgram(shaderProgram);
+void Shader::use() {
+  if (!shaderProgram) {
+    std::cerr << "[Shader::error]: No program to use\n";
+    return;
+  }
+  glUseProgram(shaderProgram);
 }
 
-Shader::~Shader()
-{
-    glDeleteProgram(shaderProgram);
-}
+Shader::~Shader() { glDeleteProgram(shaderProgram); }
 
 } // namespace TinyGl
