@@ -103,7 +103,6 @@ void setShader(Shader* shader);                      // set your custom shader
 //----------------------------------------------------------------------------------
 Shader(const fs::path& vPath, const fs::path& fPath);                //load, compile, and link vertex + fragment shaders from disk
 static std::unique_ptr<Shader> fromSource(const char* vSrc, const char* fSrc);         // compile and link shaders directly from in-memory GLSL strings
-void use();                                                          // bind this shader program for subsequent draw calls
 
 //----------------------------------------------------------------------------------
 // Types
