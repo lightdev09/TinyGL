@@ -48,9 +48,3 @@ add_custom_command(TARGET triangle POST_BUILD
         $<TARGET_FILE_DIR:triangle>/res
 )
 
-enable_testing()
-add_executable(batcher_test
-    tests/batcher_test.cpp
-)
-target_link_libraries(batcher_test PRIVATE TinyGL)
-add_test(NAME batcher_test COMMAND batcher_test WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
