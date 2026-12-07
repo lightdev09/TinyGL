@@ -1,9 +1,6 @@
 #pragma once
 #include <vector>
-struct Vertex {
-  float x, y;
-};
-
+#include "vertex.hpp"
 class Batcher {
 private:
   unsigned int m_VAO{};

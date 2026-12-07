@@ -1,16 +1,17 @@
-#include "glad/glad.h"
 #include "GLFW/glfw3.h"
-#include "shader.hpp"
-#include "batcher.hpp"
-#include <filesystem>
-#include <iostream>
+#include <exception>
+#include "tinygl.hpp"
 #include <array>
+#include <iostream>
 constexpr int WIDTH = 800;
 constexpr int HEIGHT = 600;
 
 void frameBufferSizeCallback(GLFWwindow *window, int width, int height) {
-  (void)window;
-  glViewport(0, 0, width, height);
+  auto *renderer =
+      static_cast<TinyGl::Renderer *>(glfwGetWindowUserPointer(window));
+  if (renderer) {
+    renderer->setViewport(width, height);
+  }
 }
 
 int main() {
@@ -30,47 +31,34 @@ int main() {
     glfwTerminate();
     return 1;
   }
-
   glfwMakeContextCurrent(window);
-  if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
-    std::cerr << "Failed to initialize GLAD\n";
-    glfwDestroyWindow(window);
-    glfwTerminate();
-    return 1;
-  }
-
-  glViewport(0, 0, WIDTH, HEIGHT);
-  glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
-
-std::array<Vertex, 4> square = {{
-    { 0.5f,  0.5f}, // top right
-    { 0.5f, -0.5f}, // bottom right
-    {-0.5f, -0.5f}, // bottom left
-    {-0.5f,  0.5f}  // top left
-}};
-
-  Batcher batcher(1000);
-
-  {
-    const std::filesystem::path resDir =
-        std::filesystem::exists("res/shaders/vertex.vert")
-            ? std::filesystem::path("res")
-            : std::filesystem::path(TRIANGLE_RES_DIR);
-
-    TinyGl::Shader shader(resDir / "shaders/vertex.vert",
-                          resDir / "shaders/fragment.frag");
-
+  glfwSwapInterval(1);
+  int fbWidth{}, fbHeight{};
+  glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
+  try {
+    TinyGl::Renderer renderer((TinyGl::GLLoader)glfwGetProcAddress, fbWidth,
+                              fbHeight);
+    glfwSetWindowUserPointer(window, &renderer);
+    glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
+    std::array<Vertex, 4> square = {{
+        {0.5f, 0.5f},   // top right
+        {0.5f, -0.5f},  // bottom right
+        {-0.5f, -0.5f}, // bottom left
+        {-0.5f, 0.5f}   // top left
+    }};
     while (!glfwWindowShouldClose(window)) {
-      glClearColor(0.11f, 0.12f, 0.16f, 1.0f);
-      glClear(GL_COLOR_BUFFER_BIT);
-
-      shader.use();
-      batcher.begin();
-      batcher.push(square);
-      batcher.end();
+      renderer.clear(0.11f, 0.12f, 0.16f, 1.0f);
+      renderer.startDrawing();
+      renderer.drawQuad(square);
+      renderer.endDrawing();
       glfwSwapBuffers(window);
       glfwPollEvents();
     }
+  } catch (const std::exception &e) {
+    std::cerr<<e.what()<<"\n";
+    glfwDestroyWindow(window);
+    glfwTerminate();
+    return 1;
   }
   glfwDestroyWindow(window);
   glfwTerminate();

@@ -18,6 +18,7 @@ add_library(TinyGL STATIC
     src/shader.cpp
     src/gl_utils.cpp
     src/batcher.cpp
+    src/renderer.cpp
 )
 
 target_include_directories(TinyGL PUBLIC
