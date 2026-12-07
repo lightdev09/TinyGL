@@ -10,7 +10,6 @@ namespace {
 constexpr const char *DEFAULT_VERT_SHADER = R"glsl(
 #version 330 core
 layout (location = 0) in vec2 aPos;
-
 void main()
 {
     gl_Position = vec4(aPos.x, aPos.y, 0.0, 1.0);
@@ -46,7 +45,7 @@ void Renderer::setViewport(int width, int height) {
 void Renderer::drawQuad(std::array<Vertex, 4> quad) { qBatcher->push(quad); }
 void Renderer::startDrawing() {
   qBatcher->begin();
-    if (!custom_shader) {
+  if (!custom_shader) {
     default_shader->use();
   } else {
 
@@ -60,10 +59,9 @@ void Renderer::setShader(Shader *shader) {
   custom_shader->use();
 }
 
-void Renderer::clear(float r, float g, float b, float a)
-{
-    glClearColor(r,g,b,a);
-    glClear(GL_COLOR_BUFFER_BIT);
+void Renderer::clear(float r, float g, float b, float a) {
+  glClearColor(r, g, b, a);
+  glClear(GL_COLOR_BUFFER_BIT);
 }
 
-}
+} // namespace TinyGl
