@@ -10,19 +10,25 @@ namespace {
 constexpr const char *DEFAULT_VERT_SHADER = R"glsl(
 #version 330 core
 layout (location = 0) in vec2 aPos;
+layout (location = 1) in vec3 aColor;
+
+out vec3 colorValue;
+
 void main()
 {
     gl_Position = vec4(aPos.x, aPos.y, 0.0, 1.0);
+    colorValue = aColor;
 }
 )glsl";
 
 constexpr const char *DEFAULT_FRAG_SHADER = R"glsl(
 #version 330 core
 out vec4 FragColor;
+in vec3 colorValue;
 
 void main()
 {
-    FragColor = vec4(0.24, 0.78, 0.68, 1.0);
+    FragColor = vec4(colorValue, 1.0);
 }
 )glsl";
 
@@ -35,14 +41,14 @@ Renderer::Renderer(GLLoader loader, int width, int height) {
                                                            // class is ready
   } // (GLADloadproc) is a mf cast of a pointer to a function
   setViewport(width, height);
-  qBatcher = std::make_unique<Batcher>(1000);
+  qBatcher = std::make_unique<Batcher>(1000,1000);
   default_shader = Shader::fromSource(DEFAULT_VERT_SHADER, DEFAULT_FRAG_SHADER);
 }
 Renderer::~Renderer() = default; // i hate you cpp
 void Renderer::setViewport(int width, int height) {
   glViewport(0, 0, width, height);
 }
-void Renderer::drawQuad(std::array<Vertex, 4> quad) { qBatcher->push(quad); }
+void Renderer::drawQuad(std::array<Vertex, 4> quad) { qBatcher->pushQuad(quad); }
 void Renderer::startDrawing() {
   qBatcher->begin();
   if (!custom_shader) {
@@ -52,6 +58,11 @@ void Renderer::startDrawing() {
     custom_shader->use();
   }
 }
+
+void Renderer::drawTri(const std::array<Vertex, 3> &data){
+  qBatcher->pushTri(data);
+}
+
 void Renderer::endDrawing() { qBatcher->end(); }
 void Renderer::setShader(Shader *shader) {
   qBatcher->flush();

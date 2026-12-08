@@ -40,16 +40,15 @@ int main() {
                               fbHeight);
     glfwSetWindowUserPointer(window, &renderer);
     glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
-    std::array<Vertex, 4> square = {{
-        {0.5f, 0.5f},   // top right
-        {0.5f, -0.5f},  // bottom right
-        {-0.5f, -0.5f}, // bottom left
-        {-0.5f, 0.5f}   // top left
+    std::array<Vertex, 3> triangle = {{
+        { 0.0f,  0.5f, 1.0f, 0.25f, 0.35f}, // top 
+        { 0.5f, -0.5f, 0.2f, 0.85f, 0.65f}, // bottom right 
+        {-0.5f, -0.5f, 0.25f, 0.55f, 1.0f}  // bottom left 
     }};
     while (!glfwWindowShouldClose(window)) {
       renderer.clear(0.11f, 0.12f, 0.16f, 1.0f);
       renderer.startDrawing();
-      renderer.drawQuad(square);
+      renderer.drawTri(triangle);
       renderer.endDrawing();
       glfwSwapBuffers(window);
       glfwPollEvents();

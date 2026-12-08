@@ -19,6 +19,7 @@ public:
   ~Renderer();
   void setViewport(int width, int height);
   void drawQuad(std::array<Vertex, 4> quad); // Change it later
+  void drawTri(const std::array<Vertex, 3>& data);
   void startDrawing();
   void endDrawing();
   void clear(float r, float g, float b, float a);
