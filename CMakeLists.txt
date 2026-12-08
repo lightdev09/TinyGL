@@ -1,55 +1,41 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(TinyGL LANGUAGES CXX)
+project(TinyGL LANGUAGES C CXX)
+
+option(TINYGL_BUILD_EXAMPLES "Build TinyGL examples" ON)
 
 find_package(OpenGL REQUIRED)
-find_package(glfw3 CONFIG REQUIRED)
-find_package(glad CONFIG REQUIRED)
-
-if(TARGET glfw)
-    set(GLFW_TARGET glfw)
-elseif(TARGET glfw3::glfw)
-    set(GLFW_TARGET glfw3::glfw)
-else()
-    message(FATAL_ERROR "The glfw3 package did not provide a known GLFW target.")
-endif()
 
 add_library(TinyGL STATIC
     src/shader.cpp
     src/gl_utils.cpp
     src/batcher.cpp
     src/renderer.cpp
+    third_party/glad/src/glad.c
 )
 
-target_include_directories(TinyGL PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
+target_include_directories(TinyGL
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/third_party/glm
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/third_party/glad/include
 )
 
 target_compile_features(TinyGL PUBLIC cxx_std_20)
-target_link_libraries(TinyGL PUBLIC
-    ${GLFW_TARGET}
-    glad::glad
-    OpenGL::GL
-)
+target_link_libraries(TinyGL PUBLIC OpenGL::GL)
 
-add_executable(triangle
-    examples/triangle/triangle.cpp
-)
+if(TINYGL_BUILD_EXAMPLES)
+    set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+    add_subdirectory(third_party/glfw)
 
-target_link_libraries(triangle PRIVATE TinyGL)
-target_compile_definitions(triangle PRIVATE
-    TRIANGLE_RES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples/triangle/res"
-)
+    add_executable(triangle examples/triangle/triangle.cpp)
+    target_link_libraries(triangle PRIVATE TinyGL glfw)
 
-add_custom_command(TARGET triangle POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_SOURCE_DIR}/examples/triangle/res
-        $<TARGET_FILE_DIR:triangle>/res
-)
-
-add_executable(quad
-    examples/quad/quad.cpp
-)
-target_link_libraries(quad PRIVATE TinyGL)
-
+    add_executable(quad examples/quad/quad.cpp)
+    target_link_libraries(quad PRIVATE TinyGL glfw)
+endif()
