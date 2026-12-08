@@ -14,38 +14,42 @@
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat-square" alt="Platform" />
 </p>
 
+<p align="center">
+  <img src="assets/handcoded.svg" alt="100% authentic hand coded Bugs Project" />
+</p>
+
 ---
 
 ## Overview
 
-TinyGL is a minimal, modular OpenGL 3.3 static renderer library. It provids you basic starting OpenGL boilerplate behind a small C++20 API. Easy to use, read and extend.
+TinyGL is a minimal, modular OpenGL 3.3 static renderer library. It provides basic starting OpenGL boilerplate behind a small C++20 API that is easy to use, read, and extend.
 
 ## Features
-- Draw 2D quads with automatic batching
-- The default shader provide some very basic functionality, You can also make your own
-- Windowing-library agnostic (works with GLFW, SDL, or any OpenGL 3.3 Core context)
 
+- Draw 2D triangles and quads with per-vertex RGB colors and automatic batching
+- The default shader provides basic colored rendering out of the box; you can also plug in your own custom shaders
+- Windowing-library agnostic (works with GLFW, SDL, or any OpenGL 3.3 Core context)
 
 ## Project Structure
 
 ```text
 TinyGL/
 ├── assets/
-│   └── logo.png
+│   ├── logo.png
+│   └── handcoded.svg
 ├── include/
 │   ├── tinygl.hpp          # Public umbrella header
 │   ├── renderer.hpp        # TinyGl::Renderer
 │   ├── shader.hpp          # TinyGl::Shader
-│   └── vertex.hpp          # Vertex struct
+│   └── vertex.hpp          # Vertex struct (x, y, r, g, b)
 ├── src/
 │   ├── renderer.cpp
-│   ├── batcher.hpp/.cpp    # Quad batcher (VAO/VBO/EBO)
+│   ├── batcher.hpp/.cpp    # Dynamic vertex/index batcher (VAO/VBO/EBO)
 │   ├── shader.cpp
 │   └── gl_utils.hpp/.cpp   # Compilation/link checks & file I/O
 ├── examples/
-│   └── triangle/           # Minimal GLFW + TinyGL example
-├── tests/
-│   └── batcher_test.cpp    # Headless batcher & flush-count tests
+│   ├── triangle/           # Colored triangle example
+│   └── quad/               # Colored quad example
 ├── CMakeLists.txt
 └── vcpkg.json
 ```
@@ -60,19 +64,18 @@ TinyGL/
 // After creating a GLFW window and making its OpenGL 3.3 Core context current:
 TinyGl::Renderer renderer(
     reinterpret_cast<TinyGl::GLLoader>(glfwGetProcAddress),
-    width, height);
+    fbWidth, fbHeight);
 
-std::array<Vertex, 4> quad = {{
-    { 0.5f,  0.5f},
-    { 0.5f, -0.5f},
-    {-0.5f, -0.5f},
-    {-0.5f,  0.5f}
+std::array<Vertex, 3> triangle = {{
+    { 0.0f,  0.5f, 1.0f, 0.25f, 0.35f},
+    { 0.5f, -0.5f, 0.2f, 0.85f, 0.65f},
+    {-0.5f, -0.5f, 0.25f, 0.55f, 1.0f}
 }};
 
 while (!glfwWindowShouldClose(window)) {
     renderer.clear(0.11f, 0.12f, 0.16f, 1.0f);
     renderer.startDrawing();
-    renderer.drawQuad(quad);
+    renderer.drawTri(triangle);
     renderer.endDrawing();
 
     glfwSwapBuffers(window);
@@ -93,22 +96,23 @@ void setViewport(int width, int height);             // set OpenGL viewport dime
 void clear(float r, float g, float b, float a);      // set clear color and clear color buffer
 
 void startDrawing();                                 // begin a draw batch and bind the active shader
-void drawQuad(std::array<Vertex, 4> quad);           // Queue a 4-vertex quad into the current batch
-void endDrawing();                                   // flush and draws the current batch
+void drawTri(const std::array<Vertex, 3>& data);     // queue a 3-vertex triangle into the current batch
+void drawQuad(std::array<Vertex, 4> quad);           // queue a 4-vertex quad into the current batch
+void endDrawing();                                   // flush and draw the current batch
 
-void setShader(Shader* shader);                      // set your custom shader
+void setShader(Shader* shader);                      // set a custom shader (non-owning)
 
 //----------------------------------------------------------------------------------
 // Module: TinyGl::Shader
 //----------------------------------------------------------------------------------
-Shader(const fs::path& vPath, const fs::path& fPath);                //load, compile, and link vertex + fragment shaders from disk
-static std::unique_ptr<Shader> fromSource(const char* vSrc, const char* fSrc);         // compile and link shaders directly from in-memory GLSL strings
+Shader(const fs::path& vPath, const fs::path& fPath);                           // load, compile, and link vertex + fragment shaders from disk
+static std::unique_ptr<Shader> fromSource(const char* vSrc, const char* fSrc);  // compile and link shaders directly from in-memory GLSL strings
 
 //----------------------------------------------------------------------------------
 // Types
 //----------------------------------------------------------------------------------
-using GLLoader = void* (*)(const char*);             // OpenGL function loader signature (e.g. glfwGetProcAddress for GLFW )
-struct Vertex { float x, y; };                       // 2D vertex position in NDC
+using GLLoader = void* (*)(const char*);             // OpenGL function loader signature (e.g. glfwGetProcAddress for GLFW)
+struct Vertex { float x, y; float r, g, b; };        // 2D vertex position (NDC) and RGB color
 ```
 
 ## Building
@@ -129,16 +133,9 @@ cmake -S . -B build `
 cmake --build build
 ```
 
-### Run the Example
+### Run the Examples
 
 ```powershell
 .\build\triangle.exe
-```
-
-### Run Tests
-
-```powershell
-.\build\batcher_test.exe
-# or via CTest:
-ctest --test-dir build --output-on-failure
+.\build\quad.exe
 ```

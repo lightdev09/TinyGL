@@ -48,3 +48,8 @@ add_custom_command(TARGET triangle POST_BUILD
         $<TARGET_FILE_DIR:triangle>/res
 )
 
+add_executable(quad
+    examples/quad/quad.cpp
+)
+target_link_libraries(quad PRIVATE TinyGL)
+
