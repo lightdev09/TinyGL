@@ -12,6 +12,7 @@ add_library(TinyGL STATIC
     src/batcher.cpp
     src/renderer.cpp
     third_party/glad/src/glad.c
+    third_party/image/stb_image.cpp
 )
 
 target_include_directories(TinyGL
@@ -21,6 +22,7 @@ target_include_directories(TinyGL
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
         ${CMAKE_CURRENT_SOURCE_DIR}/third_party/glad/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/third_party/image
 )
 
 target_compile_features(TinyGL PUBLIC cxx_std_20)
