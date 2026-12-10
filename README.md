@@ -10,7 +10,6 @@
   <img src="https://img.shields.io/badge/C%2B%2B-20-00599C?style=flat-square" alt="C++20" />
   <img src="https://img.shields.io/badge/OpenGL-3.3%20Core-5586A4?style=flat-square" alt="OpenGL 3.3 Core" />
   <img src="https://img.shields.io/badge/CMake-3.20%2B-064F8C?style=flat-square" alt="CMake 3.20+" />
-  <img src="https://img.shields.io/badge/vcpkg-manifest-2E8B57?style=flat-square" alt="vcpkg" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat-square" alt="Platform" />
 </p>
 
@@ -208,21 +207,88 @@ struct Vertex   { glm::vec2 pos; glm::vec3 color; glm::vec2 tex_cord; };
 struct Geometry { std::vector<Vertex> vertecies; std::vector<unsigned int> indicies; };
 ``` 
 
-## Building
+## How to Use TinyGL
 
-### Prerequisites
+TinyGL bundles **GLAD**, **stb_image** (compiled directly into the library), and **GLM** headers so you don't have to install them separately. You only need to bring your own windowing library (GLFW, SDL, etc.) to create an OpenGL 3.3 Core context.
 
-- CMake 3.20+
-- A C++20 compiler (MinGW-w64 GCC, MSVC, or Clang)
-- OpenGL development libraries
+> **Note:** Because GLAD is already compiled inside `TinyGL`, do **not** link a separate copy of `glad.c` into your executable or you will get duplicate symbol errors.
 
-### Configure & Build
+### Option 1: Prebuilt Release (Plug & Use)
 
-GLFW, GLM, GLAD, and stb_image are included in the repository. CMake builds TinyGL as a static library and builds the examples by default.
+Download the archive matching your OS and compiler from the **Releases** page and extract it into your project (for example, `deps/TinyGL/`):
 
+```text
+deps/TinyGL/
+├── include/
+│   ├── tinygl.hpp          # TinyGL public headers
+│   ├── ...
+│   └── glm/                # Bundled GLM headers
+└── lib/
+    ├── libTinyGL.a        
+    └── cmake/TinyGL/       # CMake package config
+```
+
+#### With CMake
+
+```cmake
+cmake_minimum_required(VERSION 3.20)
+project(MyApp LANGUAGES CXX)
+
+list(APPEND CMAKE_PREFIX_PATH "${CMAKE_SOURCE_DIR}/deps/TinyGL")
+find_package(TinyGL REQUIRED)
+find_package(glfw3 REQUIRED) # or your preferred windowing library
+
+add_executable(MyApp main.cpp)
+target_link_libraries(MyApp PRIVATE TinyGL::TinyGL glfw)
+```
+
+#### With g++ / MinGW (No CMake)
+
+**Windows (MinGW-w64):**
 ```sh
-cmake -S . -B build -DTINYGL_BUILD_EXAMPLES=ON -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
+g++ main.cpp -std=c++20 -Ideps/TinyGL/include -Ldeps/TinyGL/lib -lTinyGL -lglfw3 -lopengl32 -lgdi32 -o MyApp.exe
+```
+
+**Linux:**
+```sh
+g++ main.cpp -std=c++20 -Ideps/TinyGL/include -Ldeps/TinyGL/lib -lTinyGL -lglfw -lGL -o MyApp
+```
+
+**macOS:**
+```sh
+clang++ main.cpp -std=c++20 -Ideps/TinyGL/include -Ldeps/TinyGL/lib -lTinyGL -lglfw -framework OpenGL -o MyApp
+```
+
+#### With Visual Studio (MSVC)
+
+1. **C/C++ → Language → C++ Language Standard:** `ISO C++20 Standard (/std:c++20)`
+2. **C/C++ → General → Additional Include Directories:** add `deps\TinyGL\include`
+3. **Linker → General → Additional Library Directories:** add `deps\TinyGL\lib`
+4. **Linker → Input → Additional Dependencies:** add `TinyGL.lib;opengl32.lib;` (use `TinyGLd.lib` for **Debug** builds), plus your windowing library (e.g., `glfw3.lib`)
+
+### Option 2: Build From Source (CMake `add_subdirectory` / `FetchContent`)
+
+If you prefer compiling TinyGL alongside your project (guaranteed ABI match on any compiler/platform):
+
+```cmake
+add_subdirectory(third_party/TinyGL) # examples are disabled automatically when included as a subproject
+
+add_executable(MyApp main.cpp)
+target_link_libraries(MyApp PRIVATE TinyGL::TinyGL glfw)
+```
+
+Or with `FetchContent`:
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(
+    TinyGL
+    GIT_REPOSITORY [https://github.com/](https://github.com/)<your-username>/TinyGL.git
+    GIT_TAG        v0.1.0
+)
+FetchContent_MakeAvailable(TinyGL)
+
+target_link_libraries(MyApp PRIVATE TinyGL::TinyGL glfw)
 ```
 
 ### Run the Examples
