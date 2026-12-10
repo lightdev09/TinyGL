@@ -1,4 +1,4 @@
-#include "../include/shader.hpp"
+#include "tinygl/shader.hpp"
 #include "gl_utils.hpp"
 #include "glad/glad.h"
 #include <iostream>
@@ -95,7 +95,16 @@ void Shader::setMat4(const char *name, const glm::mat4 &matrix)
   glUniformMatrix4fv(loc,1,GL_FALSE,glm::value_ptr(matrix));
 }
 
-
+void Shader::setInt(const char *name, const int val)
+{
+  use();
+  int loc = glGetUniformLocation(shaderProgram,name);
+  if (loc == -1) {
+    std::cerr<<"[Shader::Error]: Unable to find uniform location as "<< name << "\n";
+    return;
+  }
+  glUniform1i(loc,val);
+}
 
 Shader::~Shader() { glDeleteProgram(shaderProgram); }
 

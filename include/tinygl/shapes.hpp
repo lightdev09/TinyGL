@@ -13,9 +13,12 @@ class Shape {
   glm::vec2 position;
   Color color;
   Shape(glm::vec2 pos, Color color = Color::White) : position(pos), color(color) {}
-  ~Shape() = default;
 public:
+  virtual ~Shape() = default;
   virtual void getGeometry(Geometry& geometry) const = 0;
+  void setColor(Color newcolor);
+  void setTexture(Texture& newtexture);
+  Texture* getTexture()const;
 
 };
 
@@ -34,4 +37,4 @@ public:
   virtual void getGeometry(Geometry& geometry) const override;
 };
 
-}; // namespace TinyGl
+} // namespace TinyGl

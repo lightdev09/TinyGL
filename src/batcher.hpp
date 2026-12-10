@@ -1,6 +1,9 @@
 #pragma once
 #include <vector>
-#include "vertex.hpp"
+#include "tinygl/geometry.hpp"
+
+namespace TinyGl {
+
 class Batcher {
 private:
   unsigned int m_VAO{};
@@ -14,6 +17,8 @@ private:
 
 public:
   explicit Batcher(unsigned maxQuad, unsigned int maxIndicies);
+  Batcher(const Batcher&) = delete;
+  Batcher& operator=(const Batcher&) = delete;
   ~Batcher();
   void begin();
   void push(const std::vector<Vertex>& vert, const std::vector<unsigned int>& ind);
@@ -23,3 +28,5 @@ public:
   void end();
   size_t flushCount{};
 };
+
+} // namespace TinyGl

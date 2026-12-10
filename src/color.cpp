@@ -1,6 +1,8 @@
-#include "color.hpp"
+#include "tinygl/color.hpp"
 #include <cctype>
 #include <iostream>
+
+namespace TinyGl {
 
 Color::Color(const std::string &hex) {
   Color result{toRGB(hex)};
@@ -26,7 +28,7 @@ Color Color::toRGB(const std::string hex) {
   return {r, g, b};
 }
 
-glm::vec3 Color::normalize()const { return {r / 255, g / 255, b / 255}; }
+glm::vec3 Color::normalize()const { return {r / 255.0f, g / 255.0f, b / 255.0f}; }
 
 const Color Color::Red = Color(255, 0, 0);
 const Color Color::Green = Color(0, 255, 0);
@@ -41,3 +43,5 @@ const Color Color::Orange = Color(255, 165, 0);
 const Color Color::Purple = Color(128, 0, 128);
 const Color Color::Pink = Color(255, 105, 180);
 const Color Color::Teal = Color(0, 128, 128);
+
+} // namespace TinyGl

@@ -2,6 +2,9 @@
 #include <cstdint>
 #include <string>
 #include "glm/vec3.hpp" // IWYU pragma: keep
+
+namespace TinyGl {
+
 struct Color{
     uint8_t r{}, g{}, b{};
     Color(uint8_t _r, uint8_t _g, uint8_t _b): r(_r), g(_g), b(_b){}
@@ -27,3 +30,5 @@ struct Color{
     static const Color Teal;
 
 };
+
+} // namespace TinyGl

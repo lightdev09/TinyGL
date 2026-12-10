@@ -1,5 +1,5 @@
 #include "GLFW/glfw3.h"
-#include "tinygl.hpp"
+#include <tinygl/tinygl.hpp>
 #include <exception>
 #include <iostream>
 
@@ -44,10 +44,10 @@ int main() {
     glfwSetWindowUserPointer(window, &renderer);
     glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
 
-    TinyGl::Rectangle rect({20,30},50,50,Color::Red);
+    TinyGl::Rectangle rect({20,30},50,50,TinyGl::Color::Red);
 
     while (!glfwWindowShouldClose(window)) {
-      renderer.clear(0.11f, 0.12f, 0.16f, 1.0f);
+      renderer.clear(TinyGl::Color::Grey);
       renderer.startDrawing();
       renderer.draw(rect);
       renderer.endDrawing();

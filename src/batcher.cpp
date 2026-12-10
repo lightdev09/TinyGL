@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 
+namespace TinyGl {
 
 Batcher::Batcher(unsigned maxVertecies, unsigned int maxIndicies) {
   m_maxVertecies = maxVertecies;
@@ -20,13 +21,13 @@ Batcher::Batcher(unsigned maxVertecies, unsigned int maxIndicies) {
 
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(unsigned int) * maxIndicies,
                nullptr, GL_DYNAMIC_DRAW);
-  glVertexAttribPointer(
-      0, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
-      (void *)0); // For now we are only taking the vertecies from layout = 0
-  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
-                        (void *)(offsetof(Vertex, color)));
+  glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *)0); // For now we are only taking the vertecies from layout = 0
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *)(offsetof(Vertex, color)));
+  glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void *)(offsetof(Vertex, tex_cord)));
+  
   glEnableVertexAttribArray(0);
-  glEnableVertexAttribArray(1);
+  glEnableVertexAttribArray(1); // color
+  glEnableVertexAttribArray(2); // tex_cord
 }
 Batcher::~Batcher() {
   glDeleteBuffers(1, &m_VBO);
@@ -56,6 +57,7 @@ void Batcher::push(const std::vector<Vertex> &vert, const std::vector<unsigned i
 {
   if (vertecies.size() + vert.size() > m_maxVertecies || indicies.size() + ind.size() > m_maxIndicies) {
     flush();
+    
   }
   unsigned int base = vertecies.size();
   vertecies.insert(vertecies.end(), vert.begin(), vert.end());
@@ -95,3 +97,5 @@ void Batcher::pushTri(const std::array<Vertex, 3> &data) {
   indicies.push_back(base + 1);
   indicies.push_back(base + 2);
 }
+
+} // namespace TinyGl

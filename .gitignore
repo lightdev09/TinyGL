@@ -1,4 +1,20 @@
-/build/
+# Build & packaging outputs
+/build*/
+/out/
+/dist/
+/*.zip
+
+# Tooling & IDE caches
 /.vs/
 /.vscode/
+/.idea/
+/.cache/
+compile_commands.json
+CMakeUserPresets.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local scratchpad
 tests/

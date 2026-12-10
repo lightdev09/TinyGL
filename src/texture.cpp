@@ -1,7 +1,9 @@
-#include "texture.hpp"
+#include "tinygl/texture.hpp"
 #include "glad/glad.h"
 #include "stb_image.h"
 #include <iostream>
+
+namespace TinyGl {
 
 namespace {
 
@@ -39,8 +41,8 @@ GLint toGL(TextureFilter filter) {
 
 } // namespace
 
-Texture::Texture(const fs::path &imagePath) {
-  if (!fs::exists(imagePath)) {
+Texture::Texture(const std::filesystem::path &imagePath) {
+  if (std::filesystem::exists(imagePath)) {
     return;
   }
   glGenTextures(1, &texID);
@@ -66,6 +68,22 @@ Texture::Texture(const fs::path &imagePath) {
   }
   stbi_image_free(data);
 }
+
+std::unique_ptr<Texture> Texture::createWhite() {
+  auto tex = std::unique_ptr<Texture>(new Texture());
+  unsigned char whitePixel[4] = {255, 255, 255, 255};
+  glGenTextures(1, &tex->texID);
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, tex->texID);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+               whitePixel);
+  return tex;
+}
+
 Texture::~Texture()
 {
     glDeleteTextures(1,&texID);
@@ -74,6 +92,7 @@ bool Texture::bind() {
   if (!texID) {
     return false;
   }
+  glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, texID);
   return true;
 }
@@ -94,3 +113,5 @@ void Texture::setWrapMode(TextureWrap wrap_s, TextureWrap wrap_t) {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, toGL(wrap_s));
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, toGL(wrap_t));
 }
+
+} // namespace TinyGl

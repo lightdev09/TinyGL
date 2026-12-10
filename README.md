@@ -26,8 +26,9 @@ TinyGL is a minimal, modular OpenGL 3.3 static renderer library. It provides bas
 
 ## Features
 
-- Draw 2D triangles and quads with per-vertex RGB colors and automatic batching
-- The default shader provides basic colored rendering out of the box; you can also plug in your own custom shaders
+- A dynamic batcher
+- Some basic shapes like, Rectangle and triangle 
+- The default shader provides basic colored and textured rendering; you can also plug in your own custom shaders
 - Windowing-library agnostic (works with GLFW, SDL, or any OpenGL 3.3 Core context)
 
 ## Project Structure
@@ -38,10 +39,14 @@ TinyGL/
 │   ├── logo.png
 │   └── handcoded.svg
 ├── include/
-│   ├── tinygl.hpp          # Public umbrella header
-│   ├── renderer.hpp        # TinyGl::Renderer
-│   ├── shader.hpp          # TinyGl::Shader
-│   └── vertex.hpp          # Vertex struct (x, y, r, g, b)
+│   └── tinygl/
+│       ├── tinygl.hpp      # Public umbrella header
+│       ├── renderer.hpp   # TinyGl::Renderer
+│       ├── shader.hpp     # TinyGl::Shader
+│       ├── shapes.hpp
+│       ├── texture.hpp
+│       ├── color.hpp
+│       └── geometry.hpp
 ├── src/
 │   ├── renderer.cpp
 │   ├── batcher.hpp/.cpp    # Dynamic vertex/index batcher (VAO/VBO/EBO)
@@ -58,30 +63,70 @@ TinyGL/
 
 ```cpp
 #include "GLFW/glfw3.h"
-#include "tinygl.hpp"
-#include <array>
+#include <tinygl/tinygl.hpp>
 
-// After creating a GLFW window and making its OpenGL 3.3 Core context current:
-TinyGl::Renderer renderer(
-    reinterpret_cast<TinyGl::GLLoader>(glfwGetProcAddress),
-    fbWidth, fbHeight);
+// After creating a GLFW or whatever window you are using and making its OpenGL 3.3 Core context current:
+TinyGl::Renderer renderer(reinterpret_cast<TinyGl::GLLoader>(glfwGetProcAddress),fbWidth, fbHeight);
 
-std::array<Vertex, 3> triangle = {{
-    { 0.0f,  0.5f, 1.0f, 0.25f, 0.35f},
-    { 0.5f, -0.5f, 0.2f, 0.85f, 0.65f},
-    {-0.5f, -0.5f, 0.25f, 0.55f, 1.0f}
-}};
+TinyGl::Texture crate("res/crate.png");
+
+TinyGl::Rectangle rect({100.0f, 100.0f}, 240, 200, TinyGl::Color::White);
+rect.setTexture(crate);
+
+TinyGl::Triangle triangle({580.0f, 100.0f}, {700.0f, 300.0f}, {460.0f, 300.0f}, TinyGl::Color::Teal);
 
 while (!glfwWindowShouldClose(window)) {
-    renderer.clear(0.11f, 0.12f, 0.16f, 1.0f);
+    renderer.clear(TinyGl::Color::Grey);
     renderer.startDrawing();
-    renderer.drawTri(triangle);
+    renderer.draw(rect);
+    renderer.draw(triangle);
     renderer.endDrawing();
 
     glfwSwapBuffers(window);
     glfwPollEvents();
 }
 ```
+## Creating Custom Shapes: 
+
+If you want to make your custom shapes you can inherit from tha Base Shape class. Shape class provides you basic functionalities like Position,Colors and Textures.
+
+#### Example: 
+```cpp
+#include <tinygl/tinygl.hpp>
+
+class YourBetterShape : public TinyGl::Shape {
+  public:
+
+    // ----- members if you need -------
+  void getGeometry(TinyGl::Geometry& geometry) const override 
+  { /*
+    ------------- You just have to override this func of however you want your vertecies and indicies to appear -----------------
+  */
+  }
+}
+  ```
+
+## I don't wanna use your Shapes at all: 
+  Well thats a intresting choice but you totally can do that, TinyGl only needs Geometry information inorder to draw something as long as your shape provide that you are good. A geometry is made like this 
+
+  ```cpp
+  struct Geometry {
+  std::vector<Vertex> vertecies;
+  std::vector<unsigned int> indicies;
+}; 
+```
+just provide your shape's geometry information in this manner.
+
+## Custom Shaders
+
+When binding your own shader via `renderer.setShader(&myShader)`, TinyGL expects the following vertex attributes and projection uniform:
+
+- `layout (location = 0) in vec2 aPos;` — vertecies position (top-left origin)
+- `layout (location = 1) in vec3 aColor;` — color (`0.0` to `1.0`)
+- `layout (location = 2) in vec2 aTexCoord;` — texture coordinates
+- `uniform mat4 projection;` — projection matrix, automatically uploaded by `Renderer` on `setShader()` and `setViewport()` 
+(Please remember to have these )
+
 
 ## API Cheatsheet
 
@@ -89,31 +134,79 @@ while (!glfwWindowShouldClose(window)) {
 //----------------------------------------------------------------------------------
 // Module: TinyGl::Renderer
 //----------------------------------------------------------------------------------
-Renderer(GLLoader loader, int width, int height);    // initialize OpenGL (GLAD), viewport, batcher, and default shader
-~Renderer();                                         // release renderer resources
+Renderer(GLLoader loader, int width, int height);            // initialize GLAD, blending, batcher, viewport, and default shader
+~Renderer();                                                 // release renderer resources
 
-void setViewport(int width, int height);             // set OpenGL viewport dimensions
-void clear(float r, float g, float b, float a);      // set clear color and clear color buffer
+void setViewport(int width, int height);                     // flush batch, update OpenGL viewport and orthographic projection
+void clear(TinyGl::Color color);                             // clear the color buffer with the given color
 
-void startDrawing();                                 // begin a draw batch and bind the active shader
-void drawTri(const std::array<Vertex, 3>& data);     // queue a 3-vertex triangle into the current batch
-void drawQuad(std::array<Vertex, 4> quad);           // queue a 4-vertex quad into the current batch
-void endDrawing();                                   // flush and draw the current batch
+void startDrawing();                                         // begin a draw batch and bind active shader / default white texture
+void draw(const Shape& shape);                               // draw a Shape 
+void draw(Geometry& geometry);                               // push raw Geometry into the current batch
+void endDrawing();                                           // flush and draw the current batch
 
-void setShader(Shader* shader);                      // set a custom shader (non-owning)
+void setShader(Shader* shader);                              // bind a custom shader 
 
 //----------------------------------------------------------------------------------
 // Module: TinyGl::Shader
 //----------------------------------------------------------------------------------
 Shader(const fs::path& vPath, const fs::path& fPath);                           // load, compile, and link vertex + fragment shaders from disk
-static std::unique_ptr<Shader> fromSource(const char* vSrc, const char* fSrc);  // compile and link shaders directly from in-memory GLSL strings
+static std::unique_ptr<Shader> fromSource(const char* vSrc, const char* fSrc);  // compile and link shaders directly from source strings
+void use();                                                                     // activate this shader program
+void setMat4(const char* name, const glm::mat4& matrix);                        // upload a mat4 uniform
+void setInt(const char* name, const int val);                                   // upload an int uniform
+
+//----------------------------------------------------------------------------------
+// Module: TinyGl::Texture
+//----------------------------------------------------------------------------------
+Texture(const std::filesystem::path& imagePath);             // load a texture from an image file
+static std::unique_ptr<Texture> createWhite();               // create a white texture 
+bool bind();                                                 // bind to texture unit 0; returns false if invalid
+void setFilterMode(TextureFilter min_filter, TextureFilter mag_filter);
+void setWrapMode(TextureWrap wrap_s, TextureWrap wrap_t);
+
+enum class TextureFilter {
+    Nearest, Linear, NearestMipmapNearest, LinearMipmapNearest,
+    NearestMipmapLinear, LinearMipmapLinear
+};
+enum class TextureWrap { Repeat, MirroredRepeat, ClampToEdge, ClampToBorder };
+
+//----------------------------------------------------------------------------------
+// Module: TinyGl::Color
+//----------------------------------------------------------------------------------
+Color(uint8_t r, uint8_t g, uint8_t b);                      // construct from RGB 
+Color(const std::string& hex);                               // construct from hex code
+static Color toRGB(const std::string hex);                   // convert hex into RGB
+glm::vec3 normalize() const;                                 // return normalize RGB color
+
+// Some Color Presets: Red, Green, Blue, Yellow, Black, White, Grey, Cyan, Magenta, Orange, Purple, Pink, Teal
+
+//----------------------------------------------------------------------------------
+// Module: TinyGl::Shape
+//----------------------------------------------------------------------------------
+virtual void getGeometry(Geometry& geometry) const = 0;      // get Shape Geometry
+void setColor(TinyGl::Color newcolor);
+void setTexture(TinyGl::Texture& newtexture);                // set shape texture (remember shape holds a non ownning pointer)
+TinyGl::Texture* getTexture() const;
+
+//----------------------------------------------------------------------------------
+// Module: TinyGl::Rectangle
+//----------------------------------------------------------------------------------
+Rectangle(glm::vec2 pos, int width, int height, TinyGl::Color color);
+Rectangle(glm::vec2 pos, float width, float height, glm::vec3 color);
+
+//----------------------------------------------------------------------------------
+// Module: TinyGl::Triangle
+//----------------------------------------------------------------------------------
+Triangle(glm::vec2 p1, glm::vec2 p2, glm::vec2 p3, TinyGl::Color color = TinyGl::Color::White);
 
 //----------------------------------------------------------------------------------
 // Types
 //----------------------------------------------------------------------------------
-using GLLoader = void* (*)(const char*);             // OpenGL function loader signature (e.g. glfwGetProcAddress for GLFW)
-struct Vertex { float x, y; float r, g, b; };        // 2D vertex position (NDC) and RGB color
-```
+using GLLoader = void* (*)(const char*);                     // OpenGL loader signature (e.g. glfwGetProcAddress for GLFW)
+struct Vertex   { glm::vec2 pos; glm::vec3 color; glm::vec2 tex_cord; };
+struct Geometry { std::vector<Vertex> vertecies; std::vector<unsigned int> indicies; };
+``` 
 
 ## Building
 
@@ -121,21 +214,23 @@ struct Vertex { float x, y; float r, g, b; };        // 2D vertex position (NDC)
 
 - CMake 3.20+
 - A C++20 compiler (MinGW-w64 GCC, MSVC, or Clang)
-- [vcpkg](https://github.com/microsoft/vcpkg) with `VCPKG_ROOT` set (manifest installs `glfw3` and `glad` for OpenGL 3.3)
+- OpenGL development libraries
 
 ### Configure & Build
 
-```powershell
-cmake -S . -B build `
-  -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT\scripts\buildsystems\vcpkg.cmake" `
-  -DVCPKG_TARGET_TRIPLET=x64-mingw-static
+GLFW, GLM, GLAD, and stb_image are included in the repository. CMake builds TinyGL as a static library and builds the examples by default.
 
-cmake --build build
+```sh
+cmake -S . -B build -DTINYGL_BUILD_EXAMPLES=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
 ```
 
 ### Run the Examples
 
+With single-configuration generators (such as MinGW Makefiles or Ninja), executables are in `build/`. With Visual Studio, they are in `build/Release/`.
+
 ```powershell
 .\build\triangle.exe
 .\build\quad.exe
+.\build\textures.exe
 ```

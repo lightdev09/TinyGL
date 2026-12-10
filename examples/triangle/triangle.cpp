@@ -1,6 +1,6 @@
 #include "GLFW/glfw3.h"
 #include <exception>
-#include "tinygl.hpp"
+#include <tinygl/tinygl.hpp>
 #include <iostream>
 constexpr int WIDTH = 800;
 constexpr int HEIGHT = 600;
@@ -41,7 +41,7 @@ int main() {
     glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
     TinyGl::Triangle tri({30,50},{20,40},{60,70});
     while (!glfwWindowShouldClose(window)) {
-      renderer.clear(0.11f, 0.12f, 0.16f, 1.0f);
+      renderer.clear(TinyGl::Color::Grey);
       renderer.startDrawing();
       renderer.draw(tri);
       renderer.endDrawing();
