@@ -11,6 +11,8 @@ add_library(TinyGL STATIC
     src/gl_utils.cpp
     src/batcher.cpp
     src/renderer.cpp
+    src/shapes.cpp
+    src/color.cpp
     third_party/glad/src/glad.c
     third_party/image/stb_image.cpp
 )

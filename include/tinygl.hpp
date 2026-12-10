@@ -3,4 +3,5 @@
 #include "renderer.hpp"
 #include "shader.hpp"
 #include "vertex.hpp"
+#include "shapes.hpp"
 // IWYU pragma: end_exports 

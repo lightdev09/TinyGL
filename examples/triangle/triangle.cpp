@@ -1,7 +1,6 @@
 #include "GLFW/glfw3.h"
 #include <exception>
 #include "tinygl.hpp"
-#include <array>
 #include <iostream>
 constexpr int WIDTH = 800;
 constexpr int HEIGHT = 600;
@@ -40,15 +39,11 @@ int main() {
                               fbHeight);
     glfwSetWindowUserPointer(window, &renderer);
     glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
-    std::array<Vertex, 3> triangle = {{
-        { 0.0f,  0.5f, 1.0f, 0.25f, 0.35f}, // top 
-        { 0.5f, -0.5f, 0.2f, 0.85f, 0.65f}, // bottom right 
-        {-0.5f, -0.5f, 0.25f, 0.55f, 1.0f}  // bottom left 
-    }};
+    TinyGl::Triangle tri({30,50},{20,40},{60,70});
     while (!glfwWindowShouldClose(window)) {
       renderer.clear(0.11f, 0.12f, 0.16f, 1.0f);
       renderer.startDrawing();
-      renderer.drawTri(triangle);
+      renderer.draw(tri);
       renderer.endDrawing();
       glfwSwapBuffers(window);
       glfwPollEvents();

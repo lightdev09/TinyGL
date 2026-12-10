@@ -1,6 +1,5 @@
 #include "GLFW/glfw3.h"
 #include "tinygl.hpp"
-#include <array>
 #include <exception>
 #include <iostream>
 
@@ -45,17 +44,12 @@ int main() {
     glfwSetWindowUserPointer(window, &renderer);
     glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
 
-    std::array<Vertex, 4> quad = {{
-        { 0.5f,  0.5f, 1.0f, 0.25f, 0.35f}, // top right 
-        { 0.5f, -0.5f, 0.2f, 0.85f, 0.65f}, // bottom right 
-        {-0.5f, -0.5f, 0.25f, 0.55f, 1.0f}, // bottom left 
-        {-0.5f,  0.5f, 1.0f, 0.80f, 0.25f}  // top left 
-    }};
+    TinyGl::Rectangle rect({20,30},50,50,Color::Red);
 
     while (!glfwWindowShouldClose(window)) {
       renderer.clear(0.11f, 0.12f, 0.16f, 1.0f);
       renderer.startDrawing();
-      renderer.drawQuad(quad);
+      renderer.draw(rect);
       renderer.endDrawing();
       glfwSwapBuffers(window);
       glfwPollEvents();

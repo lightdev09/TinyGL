@@ -24,7 +24,7 @@ Batcher::Batcher(unsigned maxVertecies, unsigned int maxIndicies) {
       0, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex),
       (void *)0); // For now we are only taking the vertecies from layout = 0
   glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
-                        (void *)(offsetof(Vertex, r)));
+                        (void *)(offsetof(Vertex, color)));
   glEnableVertexAttribArray(0);
   glEnableVertexAttribArray(1);
 }
@@ -52,7 +52,17 @@ void Batcher::begin() {
   indicies.clear();
 }
 void Batcher::end() { flush(); }
-
+void Batcher::push(const std::vector<Vertex> &vert, const std::vector<unsigned int> &ind)
+{
+  if (vertecies.size() + vert.size() > m_maxVertecies || indicies.size() + ind.size() > m_maxIndicies) {
+    flush();
+  }
+  unsigned int base = vertecies.size();
+  vertecies.insert(vertecies.end(), vert.begin(), vert.end());
+  for (auto idx : ind) {
+    indicies.push_back(base + idx);
+  }
+}
 void Batcher::pushQuad(const std::array<Vertex, 4> &data) {
   unsigned int vCount = 4;
   unsigned int iCount =6;

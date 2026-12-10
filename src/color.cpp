@@ -26,7 +26,7 @@ Color Color::toRGB(const std::string hex) {
   return {r, g, b};
 }
 
-glm::vec3 Color::normalize() { return {r / 255, g / 255, b / 255}; }
+glm::vec3 Color::normalize()const { return {r / 255, g / 255, b / 255}; }
 
 const Color Color::Red = Color(255, 0, 0);
 const Color Color::Green = Color(0, 255, 0);

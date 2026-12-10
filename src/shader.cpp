@@ -3,7 +3,7 @@
 #include "glad/glad.h"
 #include <iostream>
 #include <string>
-
+#include "glm/gtc/type_ptr.hpp" // IWYU pragma: keep
 namespace TinyGl {
 
 Shader::Shader(const fs::path &vShaderPath, const fs::path &fShaderPath) {
@@ -50,8 +50,7 @@ void Shader::buildFromSource(const char *vSource, const char *fSource) {
   glDeleteShader(fragmentShader);
 }
 
-unsigned int Shader::compile(const char *source,
-                             const unsigned int shadertype) {
+unsigned int Shader::compile(const char *source, const unsigned int shadertype) {
   unsigned int shader = glCreateShader(shadertype);
   glShaderSource(shader, 1, &source, nullptr);
   glCompileShader(shader);
@@ -84,6 +83,19 @@ void Shader::use() {
   }
   glUseProgram(shaderProgram);
 }
+
+void Shader::setMat4(const char *name, const glm::mat4 &matrix)
+{
+  use();
+  int loc = glGetUniformLocation(shaderProgram, name);
+  if (loc == -1) {
+    std::cerr<<"[Shader::Error]: Unable to find uniform location as "<< name << "\n";
+    return;
+  }
+  glUniformMatrix4fv(loc,1,GL_FALSE,glm::value_ptr(matrix));
+}
+
+
 
 Shader::~Shader() { glDeleteProgram(shaderProgram); }
 

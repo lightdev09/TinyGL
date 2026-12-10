@@ -1,7 +1,7 @@
 #pragma once
 #include <filesystem>
 #include <memory>
-
+#include "glm/gtc/matrix_transform.hpp" // IWYU pragma: keep
 namespace TinyGl {
 namespace fs = std::filesystem;
 class Renderer;
@@ -18,6 +18,7 @@ private:
 public:
   Shader(const fs::path &vShaderPath, const fs::path &fShaderPath);
   static std::unique_ptr<Shader> fromSource(const char *vSource, const char *fSource);
+  void setMat4(const char* name, const glm::mat4& matrix);
   ~Shader();
 };
 } // namespace TinyGl

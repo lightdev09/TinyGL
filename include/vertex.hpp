@@ -1,5 +1,6 @@
 #pragma once 
+#include "glm/glm.hpp" // IWYU pragma: keep
 struct Vertex {
-  float x, y;
-  float r,g,b;
+  glm::vec2 pos;
+  glm::vec3 color;
 };

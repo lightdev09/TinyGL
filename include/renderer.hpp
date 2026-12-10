@@ -1,10 +1,12 @@
 #pragma once
 #include "shader.hpp"
+#include "geometry.hpp"
 #include <memory>
 #include <array>
 class Batcher;
 class Vertex;
 namespace TinyGl {
+  class Shape;
 
 using GLLoader = void *(*)(const char *); // wtf was i just learnt
 
@@ -12,13 +14,15 @@ class Renderer {
 private:
   std::unique_ptr<Batcher> qBatcher;
   std::unique_ptr<Shader> default_shader;
+  Geometry geo;
   Shader* custom_shader = nullptr;
 
 public:
   Renderer(GLLoader loader, int width, int height);
   ~Renderer();
   void setViewport(int width, int height);
-  void drawQuad(std::array<Vertex, 4> quad); // Change it later
+  void draw(const Shape& shape); 
+  void draw(Geometry& geometry);
   void drawTri(const std::array<Vertex, 3>& data);
   void startDrawing();
   void endDrawing();

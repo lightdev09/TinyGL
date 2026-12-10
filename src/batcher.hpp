@@ -16,6 +16,7 @@ public:
   explicit Batcher(unsigned maxQuad, unsigned int maxIndicies);
   ~Batcher();
   void begin();
+  void push(const std::vector<Vertex>& vert, const std::vector<unsigned int>& ind);
   void pushQuad(const std::array<Vertex, 4>& data);
   void pushTri(const std::array<Vertex,3>& data);
   void flush();

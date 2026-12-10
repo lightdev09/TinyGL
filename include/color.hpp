@@ -7,7 +7,7 @@ struct Color{
     Color(uint8_t _r, uint8_t _g, uint8_t _b): r(_r), g(_g), b(_b){}
     Color(const std::string& hex);
     static Color toRGB(const std::string hex);
-    glm::vec3 normalize();
+    glm::vec3 normalize()const;
 
 
     // Some predefine Colors 
