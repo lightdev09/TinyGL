@@ -85,7 +85,7 @@ while (!glfwWindowShouldClose(window)) {
     glfwPollEvents();
 }
 ```
-## Creating Custom Shapes: 
+## Creating Custom Shapes 
 
 If you want to make your custom shapes you can inherit from tha Base Shape class. Shape class provides you basic functionalities like Position,Colors and Textures.
 
@@ -105,7 +105,7 @@ class YourBetterShape : public TinyGl::Shape {
 }
   ```
 
-## I don't wanna use your Shapes at all: 
+## I don't wanna use your Shapes at all 
   Well thats a intresting choice but you totally can do that, TinyGl only needs Geometry information inorder to draw something as long as your shape provide that you are good. A geometry is made like this 
 
   ```cpp
