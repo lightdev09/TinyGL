@@ -10,6 +10,9 @@ constexpr int HEIGHT = 600;
 
 void frameBufferSizeCallback(GLFWwindow *window, int width, int height) {
   auto *renderer = static_cast<TinyGl::Renderer *>(glfwGetWindowUserPointer(window));
+  if (width == 0 || height == 0) {
+    return;
+  }
   if (renderer) {
     renderer->setViewport(width, height);
   }
@@ -47,29 +50,30 @@ int main() {
     glfwSetFramebufferSizeCallback(window, frameBufferSizeCallback);
 
     const std::filesystem::path texPath =
-        std::filesystem::exists("res/crate.png")
-            ? std::filesystem::path("res/crate.png")
-            : std::filesystem::path("examples/textures/res/crate.png");
+        std::filesystem::exists("res/logo.png")
+            ? std::filesystem::path("res/logo.png")
+            : std::filesystem::path("examples/textures/res/logo.png");
 
     TinyGl::Texture crateTex(texPath);
     crateTex.setFilterMode(TinyGl::TextureFilter::LinearMipmapLinear, TinyGl::TextureFilter::Linear);
 
-    TinyGl::Rectangle texturedRect({100.0f, 60.0f}, 240, 200, TinyGl::Color::Yellow); //tinted
-    texturedRect.setTexture(crateTex);
-
-    TinyGl::Triangle texturedTri({580.0f, 60.0f}, {700.0f, 260.0f}, {460.0f, 260.0f}, TinyGl::Color::White);
-    texturedTri.setTexture(crateTex);
-
-    TinyGl::Rectangle solidRect({100.0f, 320.0f}, 240, 200, TinyGl::Color::Teal);
-    TinyGl::Triangle solidTri({580.0f, 320.0f}, {700.0f, 520.0f}, {460.0f, 520.0f}, TinyGl::Color::Orange);
-
     while (!glfwWindowShouldClose(window)) {
+      glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
+      if (fbWidth == 0 || fbHeight == 0) {
+        glfwWaitEvents();
+        continue;
+      }
+
+      TinyGl::Rectangle texturedRect(
+          {0.0f, 0.0f},
+          static_cast<float>(fbWidth),
+          static_cast<float>(fbHeight),
+          TinyGl::Color::White);
+      texturedRect.setTexture(crateTex);
+
       renderer.clear(TinyGl::Color::Grey);
       renderer.startDrawing();
       renderer.draw(texturedRect);
-      renderer.draw(texturedTri);
-      renderer.draw(solidRect);
-      renderer.draw(solidTri);
       renderer.endDrawing();
 
       glfwSwapBuffers(window);
