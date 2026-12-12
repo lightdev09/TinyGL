@@ -19,6 +19,9 @@ public:
   void setColor(Color newcolor);
   void setTexture(Texture& newtexture);
   Texture* getTexture()const;
+  glm::vec2 getPosition()const {return position;}
+  void setPosition(glm::vec2 pos){position = pos;}
+  Color getColor()const {return color;}
 
 };
 
