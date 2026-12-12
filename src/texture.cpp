@@ -43,7 +43,7 @@ GLint toGL(TextureFilter filter) {
 
 Texture::Texture(const std::filesystem::path &imagePath) {
   if (!std::filesystem::exists(imagePath)) {
-    std::cerr << "Failed to load texture: " << imagePath << "\n";
+    std::cerr << "[Error::Texture]: Image path does not exists: " << imagePath << "\n";
     return;
   }
   glGenTextures(1, &texID);
